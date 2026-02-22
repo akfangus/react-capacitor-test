@@ -1,73 +1,86 @@
-# React + TypeScript + Vite
+# React + TypeScript + Vite + Capacitor
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Vite 기반의 React(TypeScript) 프로젝트에 Capacitor를 통합하여, **하나의 코드베이스**로 웹과 iOS/Android 앱을 동시에 개발하는 보일러플레이트입니다.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 기술 스택
 
-## React Compiler
+| 항목       | 버전 |
+| ---------- | ---- |
+| React      | 19   |
+| TypeScript | 5.9  |
+| Vite       | 7    |
+| Capacitor  | 8    |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## 시작하기
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+```bash
+# 의존성 설치
+yarn install
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+# 웹 개발 서버 실행
+yarn dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 스크립트
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| 명령어          | 설명                                     |
+| --------------- | ---------------------------------------- |
+| `yarn dev`      | Vite 개발 서버 실행 (웹)                 |
+| `yarn build`    | 프로덕션 빌드 (`dist/` 생성)             |
+| `yarn cap:sync` | 빌드 결과물을 네이티브 프로젝트에 동기화 |
+| `yarn cap:ios`  | Xcode 열기                               |
+| `yarn cap:run`  | 빌드 → 동기화 → Xcode 실행 (한 번에)     |
+
+---
+
+## iOS 시뮬레이터 실행
+
+```bash
+yarn cap:run
+```
+
+1. Xcode가 자동으로 열립니다
+2. 상단 툴바에서 시뮬레이터 선택 (예: iPhone 16)
+3. **▶ Run** 또는 `Cmd + R`
+
+---
+
+## 개발 워크플로우
+
+```
+코드 수정
+  → yarn build       # React → dist/
+  → npx cap sync     # dist/ → ios/ or android/
+  → 시뮬레이터/기기에서 확인
+```
+
+### Live Reload (선택)
+
+빌드 없이 즉시 반영하려면 `capacitor.config.ts`의 `server.url`을 활성화하세요.
+
+```ts
+server: {
+  url: 'http://[로컬 IP]:5173',
+  cleartext: true,
+}
+```
+
+---
+
+## 프로젝트 구조
+
+```
+├── src/               # React 소스
+│   ├── App.tsx
+│   └── App.css
+├── ios/               # Xcode 프로젝트 (cap add ios 생성)
+├── dist/              # 빌드 결과물 (Capacitor가 참조)
+├── capacitor.config.ts
+└── vite.config.ts
 ```
